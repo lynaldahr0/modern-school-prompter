@@ -1,6 +1,6 @@
-const CACHE='ms-prompter-v1-20261216';
+const CACHE='ms-prompter-v2-20261216';
 const ASSETS=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./apple-touch-icon.png'];
 self.addEventListener('install',e=>e.waitUntil((async()=>{const c=await caches.open(CACHE);await c.addAll(ASSETS);})()));
 self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const k of await caches.keys())if(k.startsWith('ms-prompter-')&&k!==CACHE)await caches.delete(k);await self.clients.claim();})()));
 self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||new URL(e.request.url).origin!==self.location.origin)return;const u=new URL(e.request.url);const scope=new URL(self.registration.scope);if(!u.pathname.startsWith(scope.pathname))return;e.respondWith((async()=>{const c=await caches.open(CACHE);if(e.request.mode==='navigate'){const cached=await c.match('./index.html');if(cached)return cached;return fetch(e.request);}const cached=await c.match(e.request,{ignoreSearch:true});return cached||fetch(e.request);})());});
-self.addEventListener('message',e=>{if(e.data?.type==='CHECK_CACHE')e.waitUntil((async()=>{const c=await caches.open(CACHE);const ready=(await Promise.all(ASSETS.map(a=>c.match(a)))).every(Boolean);e.source?.postMessage({type:'CACHE_STATUS',ready});})());});
+self.addEventListener('message',e=>{if(e.data?.type==='ACTIVATE_UPDATE'){e.waitUntil(self.skipWaiting());return;}if(e.data?.type==='CHECK_CACHE')e.waitUntil((async()=>{const c=await caches.open(CACHE);const ready=(await Promise.all(ASSETS.map(a=>c.match(a)))).every(Boolean);e.source?.postMessage({type:'CACHE_STATUS',ready});})());});
